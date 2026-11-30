@@ -1,18 +1,21 @@
 
-name: Build APK
+name: Build Fortnite Gold Scanner
 
 on:
   workflow_dispatch:
   push:
+    branches:
+      - principal
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Baixar projeto
         uses: actions/checkout@v4
 
-      - name: Preparar Java 17
+      - name: Preparar Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -25,21 +28,17 @@ jobs:
 
       - name: Extrair projeto
         run: |
-          unzip FortniteGoldScanner-Android-Source.zip -d source
-
-      - name: Corrigir versão do Java no projeto
-        run: |
-          # Substitui o Java 1.8 pelo Java 17 no arquivo de configuração
-          sed -i 's/1_8/17/g' source/FortniteGoldScanner/app/build.gradle.kts
-          sed -i 's/1.8/17/g' source/FortniteGoldScanner/app/build.gradle.kts
+          unzip -o FortniteGoldScanner-Android-Source.zip -d source
 
       - name: Compilar APK
         run: |
           cd source/FortniteGoldScanner
-          gradle assembleDebug
+          gradle assembleDebug -Pkotlin.jvm.target.validation.mode=warning
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
           name: Fortnite-Gold-Scanner
           path: source/FortniteGoldScanner/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          
