@@ -4,6 +4,8 @@ name: Build Fortnite Gold Scanner
 on:
   workflow_dispatch:
   push:
+    branches:
+      - principal
 
 jobs:
   build:
@@ -26,16 +28,17 @@ jobs:
 
       - name: Extrair projeto
         run: |
-          unzip FortniteGoldScanner-Android-Source.zip -d source
+          unzip -o FortniteGoldScanner-Android-Source.zip -d source
 
       - name: Compilar APK
         run: |
           cd source/FortniteGoldScanner
-          gradle assembleDebug
+          gradle assembleDebug -Pkotlin.jvm.target.validation.mode=warning
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
           name: Fortnite-Gold-Scanner
           path: source/FortniteGoldScanner/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
           
